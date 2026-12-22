@@ -1,0 +1,238 @@
+#define BLYNK_PRINT Serial
+#define BLYNK_TEMPLATE_ID "TMPL3LFDDzQgN"
+#define BLYNK_TEMPLATE_NAME "grass cutter"
+#define BLYNK_AUTH_TOKEN "oEA7dvTuz90EoGRy-7MxLPUlxgl94wlQ"
+#include <WiFi.h>
+#include <WiFiClient.h>
+#include <BlynkSimpleEsp32.h>
+char ssid[] = "LAWNROBOT";
+char pass[] = "LAWNROBOT";
+int a, b, c, d, e, f;
+
+#define trigPin 16 // Trigger Pin
+#define echoPin 17 // Echo Pin
+float duration, distance; // Duration used to calculate distance
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+#define Enable 23
+#define mot1p 14
+#define mot1n 13
+#define mot2p 19
+#define mot2n 18
+#define mot3p 25
+#define mot3n 27
+
+#define buzzer 4
+
+BLYNK_WRITE(V0)
+{
+  a = param[0].asInt();
+  //mode
+}
+BLYNK_WRITE(V1)
+{
+  b = param[0].asInt();
+  //forward
+}
+BLYNK_WRITE(V2)
+{
+  c = param[0].asInt();
+  //backward
+}
+BLYNK_WRITE(V3)
+{
+  d = param[0].asInt();
+  //left
+}
+
+BLYNK_WRITE(V4)
+{
+  e = param[0].asInt();
+  //right
+}
+BLYNK_WRITE(V5)
+{
+  f = param[0].asInt();
+  //motor
+}
+
+
+void setup()
+{
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(mot1p, OUTPUT);
+  pinMode(mot1n, OUTPUT);
+  pinMode(mot2p, OUTPUT);
+  pinMode(mot2n, OUTPUT);
+  pinMode(mot3p, OUTPUT);
+  pinMode(mot3n, OUTPUT);
+  pinMode(Enable, OUTPUT);
+  pinMode(buzzer, OUTPUT);
+  digitalWrite(mot1p, LOW);
+  digitalWrite(mot1n, LOW);
+  digitalWrite(mot2p, LOW);
+  digitalWrite(mot2n, LOW);
+  digitalWrite(mot3p, LOW);
+  digitalWrite(mot3n, LOW);
+  analogWrite(Enable, 255);
+  lcd.begin();                     // initialize the lcd
+  lcd.setCursor(0, 0);
+  lcd.print("Grass Cutting");
+  lcd.setCursor(0, 1);
+  lcd.print("Robot with IOT");
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+  Serial.begin(9600);
+  delay(3000);
+}
+
+void loop()
+{
+  Blynk.run();
+  if ( a == 1)
+  {
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Auto Mode");
+    digitalWrite(trigPin, LOW);
+    delayMicroseconds(2);
+    digitalWrite(trigPin, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigPin, LOW);
+    duration = pulseIn(echoPin, HIGH);
+    distance = duration / 58.2;
+    if (distance <= 20)
+    {
+      lcd.setCursor(0, 1);
+      lcd.print("Obstacle Detected");
+      digitalWrite(buzzer, HIGH);
+      digitalWrite(mot1p, LOW);
+      digitalWrite(mot1n, LOW);
+      digitalWrite(mot2p, LOW);
+      digitalWrite(mot2n, LOW);
+      delay(500);
+      digitalWrite(buzzer, LOW);
+      digitalWrite(mot1p, LOW);
+      digitalWrite(mot1n, HIGH);
+      digitalWrite(mot2p, HIGH);
+      digitalWrite(mot2n, LOW);
+      delay(500);
+      digitalWrite(mot1p, LOW);
+      digitalWrite(mot1n, HIGH);
+      digitalWrite(mot2p, LOW);
+      digitalWrite(mot2n, HIGH);
+      delay(2000);
+      digitalWrite(mot1p, HIGH);
+      digitalWrite(mot1n, LOW);
+      digitalWrite(mot2p, LOW);
+      digitalWrite(mot2n, HIGH);
+      delay(500);
+    }
+    else
+    {
+      lcd.setCursor(0, 1);
+      lcd.print("Obstacle Not Detected");
+      digitalWrite(mot1p, HIGH);
+      digitalWrite(mot1n, LOW);
+      digitalWrite(mot2p, LOW);
+      digitalWrite(mot2n, HIGH);
+      delay(300);
+    }
+  }
+  else
+  {
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Manual Mode");
+    digitalWrite(trigPin, LOW);
+    delayMicroseconds(2);
+    digitalWrite(trigPin, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigPin, LOW);
+    duration = pulseIn(echoPin, HIGH);
+    distance = duration / 58.2;
+    if (distance <= 20)
+    {
+      lcd.setCursor(0, 1);
+      lcd.print("Obstacle Detected");
+      digitalWrite(buzzer, HIGH);
+      digitalWrite(mot1p, LOW);
+      digitalWrite(mot1n, LOW);
+      digitalWrite(mot2p, LOW);
+      digitalWrite(mot2n, LOW);
+      delay(500);
+      digitalWrite(buzzer, LOW);
+    }
+    else
+    {
+      if (b == 1)
+      {
+        lcd.setCursor(0, 1);
+        lcd.print("Forward         ");
+        digitalWrite(mot1p, HIGH);
+        digitalWrite(mot1n, LOW);
+        digitalWrite(mot2p, LOW);
+        digitalWrite(mot2n, HIGH);
+        delay(50);
+      }
+      else if (c == 1)
+      {
+        lcd.setCursor(0, 1);
+        lcd.print("Backward            ");
+        digitalWrite(mot1p, LOW);
+        digitalWrite(mot1n, HIGH);
+        digitalWrite(mot2p, HIGH);
+        digitalWrite(mot2n, LOW);
+        delay(50);
+      }
+      else if (d == 1)
+      {
+        lcd.setCursor(0, 1);
+        lcd.print("Left                 ");
+        digitalWrite(mot1p, HIGH);
+        digitalWrite(mot1n, LOW);
+        digitalWrite(mot2p, HIGH);
+        digitalWrite(mot2n, LOW);
+        delay(50);
+      }
+      else if (e == 1)
+      {
+        lcd.setCursor(0, 1);
+        lcd.print("Right                ");
+        digitalWrite(mot1p, LOW);
+        digitalWrite(mot1n, HIGH);
+        digitalWrite(mot2p, LOW);
+        digitalWrite(mot2n, HIGH);
+        delay(50);
+      }
+      else if (b == 0 && c == 0 && d == 0 && e == 0)
+      {
+        lcd.setCursor(0, 0);
+        lcd.print("STOP                 ");
+        digitalWrite(mot1p, LOW);
+        digitalWrite(mot1n, LOW);
+        digitalWrite(mot2p, LOW);
+        digitalWrite(mot2n, LOW);
+        delay(50);
+      }
+      if (f == 1)
+      {
+        lcd.setCursor(0, 1);
+        lcd.print("Cutting ON             ");
+        digitalWrite(mot3p, HIGH);
+        digitalWrite(mot3n, LOW);
+        delay(50);
+      }
+      else
+      {
+        lcd.setCursor(0, 1);
+        lcd.print("Cutting OFF            ");
+        digitalWrite(mot3p, LOW);
+        digitalWrite(mot3n, LOW);
+        delay(50);
+      }
+    }
+  }
+}
